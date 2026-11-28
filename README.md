@@ -10,10 +10,14 @@ Adds **Settings → Vacation** to Roundcube. Mailbox users can enable or disable
 
 ## Install
 
-1. Copy `mail_vacation.php` into `plugins/mail_vacation/` in Roundcube's plugin directory. Use the plugin directory documented by your Roundcube package.
+1. Copy `mail_vacation.php` and the `localization/` directory into `plugins/mail_vacation/` in Roundcube's plugin directory. Use the plugin directory documented by your Roundcube package.
 2. Review and apply `grants.example.sql` with a generated password. The database account needs read access to mailbox status, limited writes to vacation and alias fields, and permission to clear notification history when a vacation is re-enabled.
 3. Copy `mail-vacation-db.example.php` to `/etc/roundcube/mail-vacation-db.php` outside the web root. Set the DSN, database credentials, and the same autoresponder domain configured in PostfixAdmin and Postfix. Restrict the file to the administrator and PHP service account, for example mode `0640` owned by `root:www-data`.
 4. Append `mail_vacation` to Roundcube's configured plugin list and open **Settings → Vacation**.
 5. Test with a mailbox that has forwarding. Enable and disable the reply and verify that normal delivery and forwarding both continue. Send an eligible inbound message to verify the autoresponder separately.
 
 To disable the plugin, remove it from the Roundcube plugin list. Existing vacation rules can still be managed through PostfixAdmin.
+
+## Languages
+
+The menu and form labels cover the 88 locale IDs shipped by the Roundcube 1.6.6 installation used for testing. English is the fallback for other locale IDs. Detailed plugin validation messages are in English. The translations have not all been reviewed by native speakers.

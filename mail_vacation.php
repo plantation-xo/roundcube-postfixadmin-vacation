@@ -9,6 +9,7 @@ class mail_vacation extends rcube_plugin
 
     public function init()
     {
+        $this->add_texts('localization');
         $this->add_hook('preferences_sections_list', [$this, 'section']);
         $this->add_hook('preferences_list', [$this, 'form']);
         $this->add_hook('preferences_save', [$this, 'save']);
@@ -17,7 +18,7 @@ class mail_vacation extends rcube_plugin
     public function section(array $args): array
     {
         if ($this->username() !== '') {
-            $args['list'][self::SECTION] = ['id' => self::SECTION, 'section' => 'Vacation'];
+            $args['list'][self::SECTION] = ['id' => self::SECTION, 'section' => $this->gettext('vacation')];
         }
 
         return $args;
@@ -29,9 +30,9 @@ class mail_vacation extends rcube_plugin
             return $args;
         }
 
-        $block = ['name' => 'Vacation reply'];
+        $block = ['name' => $this->gettext('reply')];
         if (empty($args['current'])) {
-            $block['content'] = 'Vacation reply';
+            $block['content'] = $this->gettext('reply');
         } else {
             try {
                 $email = $this->username();
@@ -41,16 +42,16 @@ class mail_vacation extends rcube_plugin
                     FROM vacation WHERE email = ?', [$email])->fetch();
                 $today = $db->query('SELECT CURRENT_DATE')->fetchColumn();
                 $fields = [
-                    '_vacation_enabled' => ['Enable automatic replies',
+                    '_vacation_enabled' => [$this->gettext('enable'),
                         (new html_inputfield(['type' => 'checkbox', 'name' => '_vacation_enabled',
                             'id' => '_vacation_enabled', 'value' => '1', 'checked' => !empty($rule['active'])]))->show()],
-                    '_vacation_from' => ['Start date',
+                    '_vacation_from' => [$this->gettext('start'),
                         $this->field('_vacation_from', 'date', substr($rule['activefrom'] ?? $today, 0, 10))],
-                    '_vacation_until' => ['End date (inclusive)',
+                    '_vacation_until' => [$this->gettext('end'),
                         $this->field('_vacation_until', 'date', substr($rule['activeuntil'] ?? $today, 0, 10))],
-                    '_vacation_subject' => ['Subject',
-                        $this->field('_vacation_subject', 'text', $rule['subject'] ?? 'Out of office')],
-                    '_vacation_body' => ['Message',
+                    '_vacation_subject' => [$this->subjectLabel(),
+                        $this->field('_vacation_subject', 'text', $rule['subject'] ?? $this->gettext('defaultsubject'))],
+                    '_vacation_body' => [$this->gettext('message'),
                         (new html_textarea(['name' => '_vacation_body', 'id' => '_vacation_body', 'rows' => 7,
                             'class' => 'form-control']))->show($rule['body'] ?? '')],
                 ];
@@ -187,6 +188,15 @@ class mail_vacation extends rcube_plugin
         $user = rcmail::get_instance()->user;
         $email = $user ? (string) $user->get_username() : '';
         return filter_var($email, FILTER_VALIDATE_EMAIL) ? strtolower($email) : '';
+    }
+
+    private function subjectLabel(): string
+    {
+        $locale = $_SESSION['language'] ?? 'en_US';
+        if (in_array($locale, ['ber', 'kab'], true)) {
+            return $this->gettext('subject');
+        }
+        return rcmail::get_instance()->gettext('subject');
     }
 
     private function input(string $key): string
